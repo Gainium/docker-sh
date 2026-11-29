@@ -81,6 +81,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+## [auto-2026-11-29] - 2026-11-29
+### Changed
+- Updated **exchange-connector** image from **1.29.4 ➜ 1.30.7**.
+- Updated **paper-trading** image from **1.4.0 ➜ 1.4.3**.
+- Updated **websocket-connector** image from **1.16.25 ➜ 1.16.28**.
+- Updated **main-app** image from **1.132.12 ➜ 1.136.39**.
+- Updated **frontend** image from **2.135.20 ➜ 2.140.7**.
+
 ## [auto-2026-11-22] - 2026-11-22
 ### Changed
 - Updated **exchange-connector** image from **1.27.27 ➜ 1.29.4**.
