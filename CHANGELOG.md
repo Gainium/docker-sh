@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Telegram and email alerts.** Connect your own Telegram bot or SMTP server
+  in Settings → Notification Preferences and choose which bot and deal events
+  are sent. No new service or `.env` value. See `DEPLOYMENT.md` → 1.6.
 - **Missed-fill failsafe (`fill-failsafe` service).** On a live exchange a bot
   learns that a resting limit order filled only from the exchange's user
   stream. If that event was lost, the bot kept waiting on an order that was

@@ -362,6 +362,42 @@ docker compose pull admin-sh
 docker compose up -d --force-recreate admin-sh
 ```
 
+## 1.6 Telegram and email alerts
+
+Open **Settings → Notification Preferences**. Each person who signs in connects
+their own channels. Nothing goes through Gainium's servers: your installation
+talks to Telegram and to your mail server directly, so it needs outbound access
+to `api.telegram.org` and to your SMTP server.
+
+**Telegram**
+
+1. In Telegram, open [@BotFather](https://t.me/BotFather), send `/newbot` and
+   copy the token it gives you. Use a new bot, not one another program uses.
+2. Select **Connect** next to Telegram and paste the token.
+3. Select **Open @your_bot and press Start**, then press **Start** in Telegram.
+
+**Email**
+
+1. Select **Connect** next to Email.
+2. Fill in your provider's SMTP server, encryption, port, username and
+   password. Gmail, Outlook and others need an *app password* here, not your
+   normal one.
+3. Fill in the sender and the address to send to, then select **Save**.
+
+Use **Send test** to check either one, then tick the events you want in the
+table below: bot error, bot warning, deal started, deal closed, deal partially
+closed, DCA order filled, max deals reached, grid take profit or stop loss, and
+price out of range.
+
+- Alerts are sent for live bots. Paper bots send none.
+- Several alerts close together arrive as one message.
+- The same error on the same bot is sent once every 10 minutes.
+- If a message fails, the reason stays next to the channel until one gets
+  through.
+- The bot token and the mail password are stored encrypted with your
+  `ENCRYPT_KEY`.
+- Messages go one way: the bot does not answer commands.
+
 ---
 
 # Part 2 — Full Local Deployment From Source
