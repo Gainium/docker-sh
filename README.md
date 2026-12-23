@@ -83,7 +83,8 @@ copy the key into `.env` as your backup, or to set one before the first boot:
 ```
 
 A value set in `.env` always wins over the generated one. An existing
-installation never has a key generated for it.
+installation never has an `ENCRYPT_KEY` generated for it.
+`JWT_SECRET` is generated when none is set.
 
 Without a key of its own, the application falls back to a key compiled into the image —
 the same one in every self-hosted installation, and readable in the

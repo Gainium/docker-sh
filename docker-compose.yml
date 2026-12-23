@@ -1,8 +1,14 @@
 # Services that need ENCRYPT_KEY or JWT_SECRET merge this in. It loads the
 # values secrets-init generated (see below) before handing off to the image's
 # own entrypoint. A value set in .env always wins: the file only fills in
-# variables that are empty or unset.
+# variables that are empty or unset. JWT_SECRET is generated when none is set.
+#
+# The label makes `docker compose up -d` recreate all these services together.
+# Raise it whenever secrets-init may hand out a different value than before, or
+# some services keep running on the old one.
 x-with-secrets: &with-secrets
+  labels:
+    gainium.secrets-revision: "1"
   entrypoint: ["/bin/sh", "-c", 'if [ -r /gainium-secrets/secrets.env ]; then . /gainium-secrets/secrets.env; fi; exec docker-entrypoint.sh "$$@"', "--"]
   volumes:
     - 'gainium-secrets:/gainium-secrets:ro'
@@ -14,13 +20,15 @@ services:
   # =============================================================================
 
   # Generates this installation's ENCRYPT_KEY and JWT_SECRET on first boot, so
-  # a new installation never runs on the build's shared fallback key or the
-  # public sample JWT secret.
+  # each new installation has its own.
   #
   # - Only on a NEW installation, i.e. while the mongo volume holds no data
   #   yet. An existing installation is never given a new key: that would
   #   re-encrypt its stored exchange credentials under a key nobody has
-  #   backed up. Existing installations keep using .env exactly as before.
+  #   backed up. Existing installations keep using .env as before.
+  # - JWT_SECRET is generated when none is set. A placeholder counts as not
+  #   set; the generated value is then kept in jwt-secret.env. ENCRYPT_KEY is
+  #   not touched.
   # - The values are kept inside the mongo volume, next to the data they
   #   protect, so the key and the credentials encrypted under it are kept or
   #   lost together. They are copied to the gainium-secrets volume on every
@@ -49,40 +57,80 @@ services:
       - -c
       - |
         stored=/bitnami/gainium/secrets.env
+        own_jwt=/bitnami/gainium/jwt-secret.env
         shared=/gainium-secrets/secrets.env
+
+        gen() { head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
+        # True for the placeholder JWT_SECRET.
+        is_placeholder() {
+          [ "$$(printf %s "$$1" | sha256sum | cut -c1-64)" = 4c48b9fd76c4b719561459c559546808d6dc7f2b2f062d0822a18dc3fd4c4caf ]
+        }
+
+        # A placeholder counts as not set, in .env and in the stored file.
+        placeholder=
+        if is_placeholder "$${JWT_SECRET:-}"; then placeholder=$$JWT_SECRET; JWT_SECRET=; fi
+        stored_jwt=
+        if [ -r "$$stored" ]; then
+          stored_jwt="$$(JWT_SECRET=; . "$$stored"; printf %s "$$JWT_SECRET")"
+          if is_placeholder "$$stored_jwt"; then placeholder=$$stored_jwt; stored_jwt=; fi
+        fi
 
         if [ "$${1:-}" = show ]; then
           # Effective values after .env precedence, for backing up.
+          jwt="$${JWT_SECRET:-$$stored_jwt}"
           if [ -r "$$stored" ]; then . "$$stored"; fi
+          if [ -z "$$jwt" ] && [ -r "$$own_jwt" ]; then JWT_SECRET=; . "$$own_jwt"; jwt=$$JWT_SECRET; fi
           echo "ENCRYPT_KEY=$${ENCRYPT_KEY:-}"
-          echo "JWT_SECRET=$${JWT_SECRET:-}"
+          echo "JWT_SECRET=$$jwt"
           exit 0
         fi
 
         if [ ! -f "$$stored" ]; then
           if [ -e /bitnami/mongodb/data/db/WiredTiger ]; then
-            echo "[secrets-init] existing installation: nothing generated, .env stays in charge"
-            : > "$$shared" 2>/dev/null || true
-            exit 0
+            if [ -z "$$placeholder" ] && [ ! -f "$$own_jwt" ]; then
+              echo "[secrets-init] existing installation: nothing generated, .env stays in charge"
+              : > "$$shared" 2>/dev/null || true
+              exit 0
+            fi
+          else
+            set -eu
+            mkdir -p /bitnami/gainium
+            chmod 700 /bitnami/gainium
+            {
+              # A value already set in .env is stored as is, so removing it
+              # from .env later cannot switch the installation to another key.
+              printf ': "$${ENCRYPT_KEY:=%s}"; export ENCRYPT_KEY\n' "$${ENCRYPT_KEY:-$$(gen)}"
+              stored_jwt="$${JWT_SECRET:-$$(gen)}"
+              printf ': "$${JWT_SECRET:=%s}"; export JWT_SECRET\n' "$$stored_jwt"
+            } > "$$stored.tmp"
+            chmod 600 "$$stored.tmp"
+            mv "$$stored.tmp" "$$stored"
+            echo "[secrets-init] new installation: ENCRYPT_KEY and JWT_SECRET stored."
+            echo "[secrets-init] Back the key up: ./setupEncryptKey.sh, or docker compose run --rm --no-deps secrets-init show"
           fi
-          set -eu
-          gen() { head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
-          mkdir -p /bitnami/gainium
-          chmod 700 /bitnami/gainium
-          {
-            # A value already set in .env is stored as is, so removing it
-            # from .env later cannot switch the installation to another key.
-            printf ': "$${ENCRYPT_KEY:=%s}"; export ENCRYPT_KEY\n' "$${ENCRYPT_KEY:-$$(gen)}"
-            printf ': "$${JWT_SECRET:=%s}"; export JWT_SECRET\n' "$${JWT_SECRET:-$$(gen)}"
-          } > "$$stored.tmp"
-          chmod 600 "$$stored.tmp"
-          mv "$$stored.tmp" "$$stored"
-          echo "[secrets-init] new installation: ENCRYPT_KEY and JWT_SECRET stored."
-          echo "[secrets-init] Back the key up: ./setupEncryptKey.sh, or docker compose run --rm --no-deps secrets-init show"
         fi
 
         set -eu
-        cp "$$stored" "$$shared.tmp"
+        jwt="$${JWT_SECRET:-$$stored_jwt}"
+        if [ -z "$$jwt" ] && [ ! -f "$$own_jwt" ]; then
+          mkdir -p /bitnami/gainium
+          chmod 700 /bitnami/gainium
+          printf ': "$${JWT_SECRET:=%s}"; export JWT_SECRET\n' "$$(gen)" > "$$own_jwt.tmp"
+          chmod 600 "$$own_jwt.tmp"
+          mv "$$own_jwt.tmp" "$$own_jwt"
+          echo "[secrets-init] JWT_SECRET generated. You may have to sign in again."
+        fi
+
+        {
+          if [ -n "$$placeholder" ]; then
+            # Services load .env as well, so unset the placeholder first.
+            printf 'if [ "$${JWT_SECRET:-}" = "%s" ]; then unset JWT_SECRET; fi\n' "$$placeholder"
+          fi
+          if [ -f "$$stored" ]; then
+            if [ -n "$$stored_jwt" ]; then cat "$$stored"; else grep -v JWT_SECRET "$$stored"; fi
+          fi
+          if [ -z "$$jwt" ]; then cat "$$own_jwt"; fi
+        } > "$$shared.tmp"
         chmod 644 "$$shared.tmp"
         mv "$$shared.tmp" "$$shared"
       - secrets-init
@@ -881,7 +929,7 @@ services:
   # upgrade — the admin UI then returns a clear, actionable error
   # instead of silently staying on the old image. In that case (or if a
   # self-upgrade fails) upgrade admin-sh by hand from this dir:
-  #   docker compose pull admin-sh && docker compose up -d --force-recreate admin-sh
+  #   git pull && docker compose pull && docker compose up -d
   admin-sh:
     image: docker.gainium.io/gainium/admin-sh:${ADMIN_SH_VERSION:-1.4.5}
     restart: 'unless-stopped'
@@ -901,6 +949,8 @@ services:
     environment:
       - PORT=${ADMIN_PORT:-7507}
       - JWT_SECRET=${JWT_SECRET:-}
+      # Asked whether the session behind each request is still active.
+      - GAINIUM_API_URL=http://api:${GRAPH_QL_PORT:-7503}
       - REDIS_HOST=${REDIS_HOST:-redis}
       - REDIS_PASSWORD=${REDIS_PASSWORD:-H2Ga1DB1alBg}
       - COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-gainium-app}

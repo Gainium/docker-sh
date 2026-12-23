@@ -70,7 +70,7 @@ Edit `.env`. The defaults are sane for a single-host localhost install
 
 | Variable | What it is | When to change |
 |---|---|---|
-| `MONGO_DB_PASSWORD`, `REDIS_PASSWORD`, `RABBIT_PASSWORD`, `JWT_SECRET` | Service credentials | **Always rotate from the defaults** before exposing to anything but localhost |
+| `MONGO_DB_PASSWORD`, `REDIS_PASSWORD`, `RABBIT_PASSWORD`, `JWT_SECRET` | Service credentials | **Always rotate from the defaults** before exposing to anything but localhost. `JWT_SECRET` can stay empty on a new installation: it gets its own on first boot |
 | `ENCRYPT_KEY` | Encrypts the exchange API credentials your users store | Generated on first boot of a new installation; `./setupEncryptKey.sh` copies it into `.env` (or sets one before the first boot). Back it up; it cannot be recovered. See [Encryption key](#encryption-key) |
 | `COINBASEKEY`, `COINBASESECRET` | Coinbase Pro API creds | Only if you'll use Coinbase |
 | `PRICE_CONNECTOR_EXCHANGES` | Initial enabled exchanges | Leave as default; manage from the dashboard's Admin tab after first boot |
@@ -324,10 +324,11 @@ docker compose up -d --force-recreate api
 # Upgrade to the latest published images (see Admin → Services in the
 # dashboard for the UI version).
 # `git pull` FIRST — without it the next two commands do nothing.
-git pull
-docker compose pull
-docker compose up -d
+git pull && docker compose pull && docker compose up -d
 ```
+
+Update the whole stack, not single services, so they all restart with the same
+settings. You may have to sign in again afterwards.
 
 **Why `git pull` is required.** The image tags are defaults baked into the
 tracked `docker-compose.yml`
@@ -357,10 +358,11 @@ if the environment can't complete a self-upgrade it shows a clear error
 rather than a false "success". Either way, the reliable manual path is:
 
 ```bash
-git pull                     # brings in the new pinned tag — required
-docker compose pull admin-sh
-docker compose up -d --force-recreate admin-sh
+git pull && docker compose pull && docker compose up -d
 ```
+
+Run it for the whole stack, not for `admin-sh` alone: `admin-sh` and the api
+have to load the same `JWT_SECRET`. You may have to sign in again afterwards.
 
 ## 1.6 Telegram and email alerts
 
@@ -687,12 +689,13 @@ Common signs that something's misconfigured:
 |---|---|
 | Dashboard stuck on "Loading…" | `VITE_API_ENDPOINT` / `VITE_WS_URL` wrong; check browser devtools network tab |
 | GraphQL 401 from dashboard | `JWT_SECRET` differs between `app-sh` and the dashboard's signed login token (regenerate by logging in fresh) |
+| Admin Center says it can't reach the api to check your session (503) | The `api` container is stopped or still starting. Start it from the docker-sh directory: `docker compose start api`. If it is running, `GAINIUM_API_URL` on `admin-sh` points at the wrong address. |
 | Exchange dropdown empty / "no pairs available" | `cron` is not running, so the MongoDB `pairs` collection is empty. Start `npm run cron` in `app-sh` (after exchange-connector is up). |
 | Bots created but never trade | `EXCHANGE_SERVICE_API_URL` not reachable from `app-sh`; check the exchange-connector logs. If pairs are populated but bot still idle, check the bot worker log for the matching strategy (`bots:dca`, `bots:grid`, …) |
 | Paper bots stuck `monitoring` | `PAPER_TRADING_API_URL` wrong; paper-trading service down |
 | Real-time charts not updating | websocket-connector `main` or `price` process not running; check Redis/Rabbit connectivity |
 | Admin tab reports admin API unreachable | Expected on local-source dev — `admin-sh` is docker-only. See note in § 2.4. |
-| `admin-sh` upgrade fails or stays on the old version | `COMPOSE_DIR_HOST_PATH` unset/wrong, or the compose dir isn't bind-mounted into `admin-sh`. The dashboard shows the error; finish it by hand: `git pull && docker compose pull admin-sh && docker compose up -d --force-recreate admin-sh`. |
+| `admin-sh` upgrade fails or stays on the old version | `COMPOSE_DIR_HOST_PATH` unset/wrong, or the compose dir isn't bind-mounted into `admin-sh`. The dashboard shows the error; finish it by hand: `git pull && docker compose pull && docker compose up -d`. |
 | `docker compose pull` reports everything up to date, but a fixed bug is still there | The checkout is stale. The tags are defaults in the tracked `docker-compose.yml`, so `pull` re-fetches what you already have. Run `git pull` first, then `docker compose pull && docker compose up -d`. See § 1.5. |
 | Host process can't connect to Mongo / Redis / RabbitMQ | The infra ports aren't published. Use `-f docker-compose.local.yml` (see § 2.3). |
 
