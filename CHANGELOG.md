@@ -92,6 +92,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+## [auto-2026-12-24] - 2026-12-24
+### Changed
+- Updated **admin-sh** image from **1.4.5 ➜ 1.4.6**.
+
 ## [auto-2026-12-20] - 2026-12-20
 ### Changed
 - Updated **exchange-connector** image from **1.30.12 ➜ 1.33.0**.
