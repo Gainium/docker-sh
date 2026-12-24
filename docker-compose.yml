@@ -931,7 +931,7 @@ services:
   # self-upgrade fails) upgrade admin-sh by hand from this dir:
   #   git pull && docker compose pull && docker compose up -d
   admin-sh:
-    image: docker.gainium.io/gainium/admin-sh:${ADMIN_SH_VERSION:-1.4.5}
+    image: docker.gainium.io/gainium/admin-sh:${ADMIN_SH_VERSION:-1.4.6}
     restart: 'unless-stopped'
     hostname: admin-sh
     <<: *with-secrets
