@@ -37,9 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **The Admin Center checks sessions with the api.** `admin-sh` is given the
-  api's address (`GAINIUM_API_URL`, following `GRAPH_QL_PORT`). Admin Center
-  sessions follow the main app.
+- **Admin Center sessions follow the main app.** `admin-sh` is given the api's
+  address (`GAINIUM_API_URL`, following `GRAPH_QL_PORT`).
 - **`JWT_SECRET` is generated when none is set.** A value of your own in `.env`
   stays in use, and `ENCRYPT_KEY` is not touched. Update the whole stack with
   `git pull && docker compose pull && docker compose up -d`. You may have to
