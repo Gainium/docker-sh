@@ -94,6 +94,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [auto-2026-12-24] - 2026-12-24
 ### Changed
+- Updated **main-app** image from **1.156.3 ➜ 1.159.23**.
+- Updated **frontend** image from **2.163.0 ➜ 2.164.5**.
+
+## [auto-2026-12-24] - 2026-12-24
+### Changed
 - Updated **admin-sh** image from **1.4.5 ➜ 1.4.6**.
 
 ## [auto-2026-12-20] - 2026-12-20
