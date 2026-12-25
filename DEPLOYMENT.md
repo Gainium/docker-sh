@@ -343,10 +343,10 @@ Per-service image versions can be pinned via env vars
 (`MAIN_APP_VERSION`, `EXCHANGE_CONNECTOR_VERSION`, …) in `.env`; those
 override the defaults, and you own them from then on. The dashboard's
 **Admin → Services** tab needs no `git pull`: it resolves the newest tag
-from the registry and pins it in `.versions.env`, which it passes to
-compose itself. Note that plain `docker compose` commands do **not** read
-`.versions.env` (compose auto-loads only `.env`), so the manual path above
-is driven by the tracked defaults — i.e. by `git pull`.
+from the registry, recreates the container on it and records the tag in
+`.versions.env`. Note that compose does **not** read `.versions.env` (it
+auto-loads only `.env`), so the manual path above is driven by the tracked
+defaults — i.e. by `git pull`.
 
 ### Upgrading `admin-sh` itself
 
@@ -355,11 +355,21 @@ recreate itself in-process — it hands off to a short-lived helper. This
 works only when `COMPOSE_DIR_HOST_PATH` (above) points at this directory.
 The dashboard waits for admin-sh to restart and reports the real outcome;
 if the environment can't complete a self-upgrade it shows a clear error
-rather than a false "success". Either way, the reliable manual path is:
+rather than a false "success".
+
+**`admin-sh` 1.4.6 and older cannot update itself with the button.** It
+restarts on the version set in `docker-compose.yml` (or `.env`) instead of the
+one you chose. Update it by hand once; from the next version on, the button
+works. The manual path, which also works whenever the button fails:
 
 ```bash
 git pull && docker compose pull && docker compose up -d
 ```
+
+After updating `admin-sh` with the button, run `git pull` before your next
+`docker compose up -d`. On an old checkout that command puts `admin-sh` back on
+the version set there. If you set `ADMIN_SH_VERSION` in `.env`, that value is
+used instead, also after a `git pull`: raise or remove it.
 
 Run it for the whole stack, not for `admin-sh` alone: `admin-sh` and the api
 have to load the same `JWT_SECRET`. You may have to sign in again afterwards.
@@ -695,7 +705,8 @@ Common signs that something's misconfigured:
 | Paper bots stuck `monitoring` | `PAPER_TRADING_API_URL` wrong; paper-trading service down |
 | Real-time charts not updating | websocket-connector `main` or `price` process not running; check Redis/Rabbit connectivity |
 | Admin tab reports admin API unreachable | Expected on local-source dev — `admin-sh` is docker-only. See note in § 2.4. |
-| `admin-sh` upgrade fails or stays on the old version | `COMPOSE_DIR_HOST_PATH` unset/wrong, or the compose dir isn't bind-mounted into `admin-sh`. The dashboard shows the error; finish it by hand: `git pull && docker compose pull && docker compose up -d`. |
+| `admin-sh` upgrade fails or stays on the old version | `admin-sh` 1.4.6 and older cannot update itself with the button. On newer versions: `COMPOSE_DIR_HOST_PATH` unset/wrong, or the compose dir isn't bind-mounted into `admin-sh`. In both cases update by hand: `git pull && docker compose pull && docker compose up -d`. If it still stays on the old version, check `.env` for an `ADMIN_SH_VERSION`. See § 1.5. |
+| `admin-sh` went back to an older version after `docker compose up -d` | The checkout is older than the version installed with the button. Run `git pull` first, then `docker compose pull && docker compose up -d`. See § 1.5. |
 | `docker compose pull` reports everything up to date, but a fixed bug is still there | The checkout is stale. The tags are defaults in the tracked `docker-compose.yml`, so `pull` re-fetches what you already have. Run `git pull` first, then `docker compose pull && docker compose up -d`. See § 1.5. |
 | Host process can't connect to Mongo / Redis / RabbitMQ | The infra ports aren't published. Use `-f docker-compose.local.yml` (see § 2.3). |
 

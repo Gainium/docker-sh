@@ -314,8 +314,10 @@ docker compose up
 > (`${MAIN_APP_VERSION:-…}`), and new releases land by bumping them in this
 > repository. On a stale checkout `docker compose pull` succeeds while
 > re-fetching the tags you already run, so nothing updates. Alternatively use
-> the dashboard's **Admin → Services** tab, which pins registry versions in
-> `.versions.env` and needs no `git pull`.
+> the dashboard's **Admin → Services** tab, which needs no `git pull`.
+> Admin (`admin-sh`) 1.4.6 and older cannot update itself there: run the full
+> update below once. See [DEPLOYMENT.md](DEPLOYMENT.md), "Upgrading `admin-sh`
+> itself".
 
 ```bash
 # Update and restart services (the full upgrade)

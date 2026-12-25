@@ -46,6 +46,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Updating Admin itself from Admin → Services.** `admin-sh` 1.4.6 and older
+  restarts on the version set in `docker-compose.yml` instead of the one you
+  chose. Update it once by hand with
+  `git pull && docker compose pull && docker compose up -d`; from the next
+  version on, the button works. See `DEPLOYMENT.md` → "Upgrading `admin-sh`
+  itself".
 - **Positions and the Trading Bots summary failed after the last frontend
   update.** The previous release paired `frontend` 2.104.1 with `main-app`
   1.102.7, but that frontend asks the backend for a bot setting (timer start
