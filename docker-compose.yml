@@ -208,7 +208,7 @@ services:
       start_period: 30s
 
   exchange-connector:
-    image: docker.gainium.io/gainium/exchange-connector:${EXCHANGE_CONNECTOR_VERSION:-1.33.0}
+    image: docker.gainium.io/gainium/exchange-connector:${EXCHANGE_CONNECTOR_VERSION:-1.33.12}
     restart: 'unless-stopped'
     hostname: exchange-connector
     environment:
@@ -269,7 +269,7 @@ services:
   
   # Main API service using versioned image from registry
   api:
-    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.159.23}
+    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.160.1}
     restart: 'unless-stopped'
     hostname: api
     <<: *with-secrets
@@ -327,7 +327,7 @@ services:
 
   # Websocket connector using versioned image from registry
   user-update-connector:
-    image: docker.gainium.io/gainium/websocket-connector:${WEBSOCKET_CONNECTOR_VERSION:-1.17.3}
+    image: docker.gainium.io/gainium/websocket-connector:${WEBSOCKET_CONNECTOR_VERSION:-1.17.4}
     restart: 'unless-stopped'
     hostname: user-update-connector
     command: ["npm", "run", "main"]  # Override the default command
@@ -359,7 +359,7 @@ services:
 
   # All other main-app services use the same image (no build config)
   bots-dca:
-    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.159.23}
+    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.160.1}
     restart: 'unless-stopped'
     hostname: bots-dca
     <<: *with-secrets
@@ -404,7 +404,7 @@ services:
         condition: service_healthy 
 
   bots-grid:
-    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.159.23}
+    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.160.1}
     restart: 'unless-stopped'
     hostname: bots-grid
     <<: *with-secrets
@@ -449,7 +449,7 @@ services:
         condition: service_healthy  
 
   bots-combo:
-    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.159.23}
+    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.160.1}
     restart: 'unless-stopped'
     hostname: bots-combo
     <<: *with-secrets
@@ -494,7 +494,7 @@ services:
         condition: service_healthy  
 
   bots-hedge-combo:
-    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.159.23}
+    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.160.1}
     restart: 'unless-stopped'
     hostname: bots-hedge-combo
     <<: *with-secrets
@@ -539,7 +539,7 @@ services:
         condition: service_healthy
 
   bots-hedge-dca:
-    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.159.23}
+    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.160.1}
     restart: 'unless-stopped'
     hostname: bots-hedge-dca
     <<: *with-secrets
@@ -584,7 +584,7 @@ services:
         condition: service_healthy 
 
   indicators:
-    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.159.23}
+    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.160.1}
     restart: 'unless-stopped'
     hostname: indicators
     <<: *with-secrets
@@ -626,7 +626,7 @@ services:
       api:
         condition: service_healthy 
   cron:
-    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.159.23}
+    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.160.1}
     restart: 'unless-stopped'
     hostname: cron
     <<: *with-secrets
@@ -669,7 +669,7 @@ services:
         condition: service_healthy 
 
   fill-failsafe:
-    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.159.23}
+    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.160.1}
     restart: 'unless-stopped'
     hostname: fill-failsafe
     <<: *with-secrets
@@ -720,7 +720,7 @@ services:
         condition: service_healthy
 
   stream:
-    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.159.23}
+    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.160.1}
     restart: 'unless-stopped'
     hostname: stream
     <<: *with-secrets
@@ -757,7 +757,7 @@ services:
         condition: service_healthy 
 
   backtest:
-    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.159.23}
+    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.160.1}
     restart: 'unless-stopped'
     hostname: backtest
     <<: *with-secrets
@@ -809,7 +809,7 @@ services:
 
   # Price connector uses the same websocket-connector image
   price-connector:
-    image: docker.gainium.io/gainium/websocket-connector:${WEBSOCKET_CONNECTOR_VERSION:-1.17.3}
+    image: docker.gainium.io/gainium/websocket-connector:${WEBSOCKET_CONNECTOR_VERSION:-1.17.4}
     restart: 'unless-stopped'
     hostname: price-connector
     command: ["npm", "run", "price"]  # Override the default command
@@ -859,7 +859,7 @@ services:
   cli-runner:
     profiles: ["cli"]
     <<: *with-secrets
-    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.159.23}
+    image: docker.gainium.io/gainium/main-app:${MAIN_APP_VERSION:-1.160.1}
     environment:
       - MONGO_DB_USERNAME=${MONGO_DB_USERNAME:-user}
       - MONGO_DB_PASSWORD=${MONGO_DB_PASSWORD:-password}
@@ -879,7 +879,7 @@ services:
   # `PORT` is templated into nginx.conf at container start (defaults to 7555
   # inside the image, overridden here via env).
   frontend:
-    image: docker.gainium.io/gainium/frontend:${FRONTEND_VERSION:-2.164.5}
+    image: docker.gainium.io/gainium/frontend:${FRONTEND_VERSION:-2.164.12}
     restart: 'unless-stopped'
     hostname: frontend
     ports:
@@ -931,7 +931,7 @@ services:
   # self-upgrade fails) upgrade admin-sh by hand from this dir:
   #   git pull && docker compose pull && docker compose up -d
   admin-sh:
-    image: docker.gainium.io/gainium/admin-sh:${ADMIN_SH_VERSION:-1.4.6}
+    image: docker.gainium.io/gainium/admin-sh:${ADMIN_SH_VERSION:-1.4.7}
     restart: 'unless-stopped'
     hostname: admin-sh
     <<: *with-secrets
