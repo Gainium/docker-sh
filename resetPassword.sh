@@ -35,7 +35,9 @@ PASSWORD="$2"
 
 echo "🔐 Resetting password for user: $USERNAME"
 echo "This will connect to MongoDB and update the user password."
-echo "All existing sessions for this user will be signed out."
+echo "All existing sessions for this user will be signed out and their API keys removed"
+echo "(older main-app images only end the sessions; the result below lists what was removed)."
+echo "Webhook addresses are not changed and keep working."
 echo ""
 
 # Run the CLI command in the container

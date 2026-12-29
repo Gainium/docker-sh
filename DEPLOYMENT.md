@@ -106,8 +106,9 @@ operator task:
 
 This also applies to a user who is *still signed in* but no longer knows their
 password: since main-app `1.52.0` the in-app Change Password form requires the
-current one. The command revokes every session on the account, so it is also the
-right tool if you think an account has been compromised. Full notes in
+current one. The command ends every session on the account and removes its API
+keys, so it is also the right tool if you think an account has been compromised.
+Webhook addresses keep working and have to be replaced by hand. Full notes in
 [`README.md` → Password Reset](README.md#password-reset).
 
 ## Encryption key

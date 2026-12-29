@@ -37,6 +37,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`./resetPassword.sh` also removes the account's API keys**, and dashboards
+  that are already open are disconnected. Create new keys for integrations that
+  used the old ones. Webhook addresses are not changed; the README says how to
+  replace them. Needs the main-app image released with this change; older images
+  only end the sessions.
 - **Admin Center sessions follow the main app.** `admin-sh` is given the api's
   address (`GAINIUM_API_URL`, following `GRAPH_QL_PORT`).
 - **`JWT_SECRET` is generated when none is set.** A value of your own in `.env`

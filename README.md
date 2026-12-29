@@ -419,8 +419,19 @@ docker compose run --rm cli-runner npm run cli:reset-password -- <username> <new
 
 **This signs the user out everywhere.** Every existing session for the account is
 revoked, so the user (and anyone else holding one of their sessions) must sign in
-again with the new password. That is deliberate: if you are resetting because an
-account may be compromised, the intruder's session must not survive the reset.
+again with the new password. Dashboards that are already open are disconnected.
+
+**It also removes all of the account's API keys.** Integrations that use them,
+including connected apps, stop until the user creates new keys in the dashboard.
+
+**It does not change webhook addresses.** Anyone who knows a bot's webhook
+address (and its secret, if one is required) can still send signals to that bot.
+To replace them, open the webhook settings of each bot and choose **Replace
+UUID** (**Replace secret** on a signal bot), then update every alert that sends
+to it.
+
+The command prints what it removed. Older main-app images only end the sessions;
+there, delete the API keys in the dashboard as well.
 
 #### When users need this
 
@@ -432,7 +443,8 @@ account may be compromised, the intruder's session must not survive the reset.
   password, which meant any leaked session was a full account takeover —
   GHSA-4m6h-m5mj-733x.)
 - **Account suspected compromised.** Reset here rather than from the app: this
-  command revokes every session, which is what evicts the intruder.
+  command ends every session and removes the API keys. Then replace the webhook
+  addresses, which it does not touch, and check the account's exchange keys.
 
 #### Operator notes
 
